@@ -18,7 +18,7 @@ export default function Footnotes() {
           </svg>
         </a>
         <a
-          href="https://scholar.google.com/citations?user=Svwe7u8AAAAJ&hl=en"
+          href="https://scholar.google.com/citations?user=t6EFtccAAAAJ&hl=en"
           target="_blank"
           rel="noopener noreferrer"
           className="text-[#333] hover:text-black transition-colors group inline-flex items-center gap-1"
