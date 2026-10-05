@@ -37,7 +37,7 @@ export default function Home() {
 
           <p>
             <span className="text-[#555] mr-3">2.</span>
-            incoming mphil at the{' '}
+             mphil student at the{' '}
             <a
               href="https://www.chia.cam.ac.uk/research"
               target="_blank"
