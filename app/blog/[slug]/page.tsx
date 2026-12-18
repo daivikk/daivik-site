@@ -8,6 +8,7 @@ import { Inter } from 'next/font/google';
 import Image from 'next/image';
 import thoughtMASDiagram from '../../../Thought MAS Diagram.png';
 import thoughtMASCover from '../../../Thought MAS Cover.png';
+import VisXPost, { toc as visxToc } from '../../../components/visx/Post';
 
 const oldStyleBT = localFont({
   src: [
@@ -42,6 +43,15 @@ const inter = Inter({
 
 // Blog post data - in a real app, you'd fetch this from a CMS or markdown files
 const blogPosts: { [key: string]: any } = {
+  visx: {
+    title: 'VisX: Do AI Scientists <br /> Need Visualization?',
+    author: ['Daivik Patel', 'Taiming Lu', 'Sachin Konan', 'Shrenik Patel', 'Zhuang Liu'],
+    date: 'Dec 18, 2026',
+    readingTime: '6 min read',
+    toc: visxToc,
+    Body: VisXPost,
+    content: '',
+  },
   'simulating-human-reasoning': {
     title: 'Simulating Human Reasoning <br /> Beyond Linearity',
     author: ['Daivik Patel', 'Shrenik Patel'],
@@ -392,7 +402,7 @@ export default function BlogPost({ params }: { params: { slug: string } }) {
   }
 
   // Extract TOC from content h2 tags
-  const tocItems = post.content.match(/<h2 id="([^"]+)">([^<]+)<\/h2>/g)?.map((h2: string) => {
+  const tocItems = post.toc || post.content.match(/<h2 id="([^"]+)">([^<]+)<\/h2>/g)?.map((h2: string) => {
     const id = h2.match(/id="([^"]+)"/)?.[1] || '';
     const text = h2.replace(/<[^>]+>/g, '');
     return { id, text };
@@ -551,6 +561,7 @@ export default function BlogPost({ params }: { params: { slug: string } }) {
                 fontFamily: 'var(--font-old-style-bt)'
               }}
             >
+              {post.Body && <post.Body />}
               <div dangerouslySetInnerHTML={{ __html: post.content.split('<div id="mas-diagram-placeholder"></div>')[0] }} />
               
               {params.slug === 'simulating-human-reasoning' && (
@@ -621,7 +632,7 @@ Daivik Patel: Blog, Oct 2025.`}</code>
               </div>
               <div>
                 <div className="text-[#999] uppercase tracking-wider mb-2">Reading Time</div>
-                <div style={{ fontFamily: 'var(--font-old-style-bt)' }}>{params.slug === 'simulating-human-reasoning' ? '9 min read' : '5 min read'}</div>
+                <div style={{ fontFamily: 'var(--font-old-style-bt)' }}>{post.readingTime || (params.slug === 'simulating-human-reasoning' ? '9 min read' : '5 min read')}</div>
               </div>
             </div>
           </aside>

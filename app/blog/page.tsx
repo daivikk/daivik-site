@@ -9,6 +9,13 @@ import Link from 'next/link';
 // Blog posts data - you can move this to a separate file or CMS later
 const blogPosts = [
   {
+    slug: 'visx',
+    title: 'VisX: Do AI Scientists Need Visualization?',
+    date: 'Dec 18, 2026',
+    description: 'we gave ai agents the same results as tables and as plots, and watched what they did next.',
+    author: ['Daivik Patel', 'Taiming Lu', 'Sachin Konan', 'Shrenik Patel', 'Zhuang Liu']
+  },
+  {
     slug: 'simulating-human-reasoning',
     title: 'Simulating Human Reasoning Beyond Linearity',
     date: 'Oct 29, 2025',
