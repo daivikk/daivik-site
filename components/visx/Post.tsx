@@ -1,7 +1,20 @@
-import { ChoicesVsQuality, ForecastGame, OpenEnded, SearchRace, TrafficMap, TwoFormats } from './Figures';
+import { ChoicesVsQuality, Findings, ForecastGame, OpenEnded, SearchRace, SearchReplay, TrafficMap, TwoFormats } from './Figures';
 import s from './visx.module.css';
 
-const PAPER = 'https://drive.google.com/file/d/1hY6Dg9G9YxW3jazKVLA5HXFtHLB1IQmN/view';
+// An empty link shows as "soon".
+const LINKS = [
+  ['Paper', 'https://drive.google.com/file/d/1hY6Dg9G9YxW3jazKVLA5HXFtHLB1IQmN/view'],
+  ['arXiv', ''],
+  ['Code', ''],
+  ['Data', ''],
+];
+
+export const byline = (
+  <>
+    <div>Daivik Patel<sup>1,2</sup>, Taiming Lu<sup>1</sup>, Sachin Konan<sup>1</sup>, Shrenik Patel<sup>3</sup>, Zhuang Liu<sup>1</sup></div>
+    <div><sup>1</sup>Princeton University &nbsp; <sup>2</sup>University of Cambridge &nbsp; <sup>3</sup>University of Oxford</div>
+  </>
+);
 
 export const toc = [
   ['one-decision', 'One decision, two formats'],
@@ -10,22 +23,30 @@ export const toc = [
   ['searches', 'Full searches end up close'],
   ['why', 'Why it depends on the task'],
   ['open-ended', 'When agents write the code'],
-  ['conclusion', 'So, do they need it?'],
+  ['conclusion', 'What this means'],
   ['citation', 'Citation'],
 ].map(([id, text]) => ({ id, text }));
 
 export default function VisXPost() {
   return (
     <>
-      <p className={s.links}><a href={PAPER} target="_blank" rel="noopener noreferrer">Read the paper</a></p>
+      <p className={s.links}>
+        {LINKS.map(([name, url]) => url
+          ? <a key={name} href={url} target="_blank" rel="noopener noreferrer">{name}</a>
+          : <span key={name}>{name} <small>soon</small></span>)}
+      </p>
 
       <div className={s.tldr}>
-        <b>TL;DR</b> We gave AI agents the same experimental results as tables or as plots, then let them do research. Plots change which experiment an agent runs next, but the experiments it picks are no better. By the end of a search, agents with tables and agents with plots find similarly good results.
+        <b>TL;DR</b> We gave three frontier AI agents the same experimental results as tables or as plots, then let them do research. Plots change which experiment an agent runs next, but its choices are just as good either way, at the 71st percentile. Plots sometimes get an agent to a strong result sooner. By the end of a search, both agents reach the top 5% in 77% of pairs.
       </div>
 
-      <p>One of the first things you learn as a scientist is to plot your data. A column of sixty loss values is hard to read. Draw it as a curve and you can see at a glance whether the model is still improving.</p>
+      <p>Your training run just finished. You have sixty rows of numbers, one per epoch. Before you decide what to run next, you do what most scientists do and plot them.</p>
 
-      <p>AI agents now run experiments too. They train a model, read the result, decide what to try next, and repeat. Some of these systems already give their agents plots, since plots are what we would want. We wanted to know whether the agents need them.</p>
+      <p>Now an AI agent is running the experiment. Should you give it the plot?</p>
+
+      <p>Some systems already do. Their agents train a model, look at the result, decide what to try next, and repeat. They get plots because plots are what we would want. We wanted to know whether the agents need them.</p>
+
+      <Findings />
 
       <h2 id="one-decision">One decision, two formats</h2>
 
@@ -56,6 +77,14 @@ export default function VisXPost() {
       <h2 id="searches">Full searches end up close</h2>
 
       <p>A single choice could still matter later, because every result shapes the next decision. So we also ran 210 pairs of complete searches. Both agents in a pair start from the same configuration and run 15 more experiments, one with tables and one with plots.</p>
+
+      <p>Here is one of those pairs. Press play to watch both agents work.</p>
+
+      <SearchReplay />
+
+      <p>With tables, the agent mostly changes one setting at a time and climbs slowly. With plots, it sees a model that is still underfitting and loosens three settings at once. It finds the best of all 504 configurations on experiment 4. The agent with tables finds the very same one on experiment 16, its last. By then the agent with plots is testing weaker settings to confirm its answer, which costs it nothing, because a search is scored by the best result it finds.</p>
+
+      <p>Plots won that race, but they don&rsquo;t always. Here is the average over all 210 pairs.</p>
 
       <SearchRace />
 
@@ -89,11 +118,13 @@ export default function VisXPost() {
 
       <p>Plots again changed what the agent tried and did not give it better models. Tables came out ahead in most pairs, but with only 11 pairs the difference is too uncertain to call.</p>
 
-      <h2 id="conclusion">So, do AI scientists need visualization?</h2>
+      <h2 id="conclusion">What this means for AI scientists</h2>
 
-      <p>For the kind of results we tested, not yet. Plots change what AI scientists try, but today&rsquo;s agents don&rsquo;t depend on them to do good research.</p>
+      <p>So, should you give your agent the plot? For the kind of results we tested, you don&rsquo;t have to. Plots change what AI scientists try, but today&rsquo;s agents don&rsquo;t depend on them to do good research.</p>
 
       <p>Our plots contain the same numbers as our tables. Some evidence only exists as an image, like a microscope slide, and there the answer could be different. It could also change when agents decide for themselves what to plot. We would like to see both tested.</p>
+
+      <p>If you are building an AI scientist, adding plots will change its behavior. Check that it changes the results too.</p>
 
       <p>A good scientist looks at a plot and knows what it rules out, what is still uncertain, and what to run next. Agents can already make the plot. The judgment is the part left to build.</p>
 

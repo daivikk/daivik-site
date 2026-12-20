@@ -2,6 +2,7 @@
 
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import data from './data.json';
+import replay from './replay.json';
 import s from './visx.module.css';
 
 const TEXT = '#548ed0', VISION = '#e0994d';
@@ -138,6 +139,138 @@ export function ChoicesVsQuality() {
             ))}
           </div>
         ))}
+      </div>
+    </Figure>
+  );
+}
+
+/* ---------- Three findings ---------- */
+
+const Arrow = ({ d, tip, color }: { d: string; tip: string; color: string }) => (
+  <><path d={d} fill="none" stroke={color} strokeWidth="2.6" strokeLinecap="round" /><path d={tip} fill={color} /></>
+);
+
+const FINDINGS = [
+  {
+    title: 'Choices change', text: 'Answers differ 60% of the time across formats, and 50% when the format stays the same.',
+    art: (
+      <>
+        <g transform="translate(22 32)"><Robot size={46} /></g>
+        <Arrow d="M78 50C102 50 104 28 126 28" tip="M124 22l11 6-11 6z" color={TEXT} />
+        <Arrow d="M78 60C102 60 104 82 126 82" tip="M124 76l11 6-11 6z" color={VISION} />
+        <rect x="142" y="15" width="38" height="26" rx="6" fill="#fff" stroke={TEXT} strokeWidth="2" />
+        <path d="M150 23h22M150 28h22M150 33h14" stroke={TEXT} strokeWidth="2" strokeLinecap="round" />
+        <rect x="142" y="69" width="38" height="26" rx="6" fill="#fff" stroke={VISION} strokeWidth="2" />
+        <path d="M149 89C155 76 162 76 173 75" fill="none" stroke={VISION} strokeWidth="2" strokeLinecap="round" />
+      </>
+    ),
+  },
+  {
+    title: 'Quality doesn’t', text: 'The chosen experiments rank the same on average, 70.7 with tables and 70.6 with plots.',
+    art: (
+      <>
+        <path d="M50 94H150" stroke="#000" strokeWidth="1.5" />
+        <rect x="62" y="31" width="32" height="63" rx="4" fill={TEXT} /><rect x="106" y="31" width="32" height="63" rx="4" fill={VISION} />
+        <text x="78" y="23" textAnchor="middle">70.7</text><text x="122" y="23" textAnchor="middle">70.6</text>
+      </>
+    ),
+  },
+  {
+    title: 'Searches converge', text: 'In 77% of search pairs, both agents end up in the top 5% of configurations.',
+    art: (
+      <>
+        <path d="M24 88C50 88 56 70 84 64S128 37 158 34" fill="none" stroke={TEXT} strokeWidth="2.8" strokeLinecap="round" />
+        <path d="M24 88C40 88 42 40 78 38S130 34 158 34" fill="none" stroke={VISION} strokeWidth="2.8" strokeLinecap="round" />
+        <circle cx="24" cy="88" r="5" fill="#000" />
+        <path d="M168 20l4.4 9 9.9 1.4-7.2 7 1.7 9.8-8.8-4.6-8.8 4.6 1.7-9.8-7.2-7 9.9-1.4z" fill="#ebd78e" stroke="#000" strokeWidth="1.3" strokeLinejoin="round" />
+      </>
+    ),
+  },
+];
+
+export function Findings() {
+  return (
+    <div className={s.findings}>
+      {FINDINGS.map(({ title, text, art }) => (
+        <div key={title}><svg viewBox="0 0 200 110" aria-hidden="true">{art}</svg><div><b>{title}</b>{text}</div></div>
+      ))}
+    </div>
+  );
+}
+
+/* ---------- Replay: one pair of searches, step by step ---------- */
+
+const SETTINGS = ['learning rate', 'weight decay', 'drop path', 'color jitter', 'RandAugment', 'random erasing'];
+const LAST = replay.text.length - 1;
+
+export function SearchReplay() {
+  const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!playing) return;
+    if (step === LAST) { setPlaying(false); return; }
+    const t = setTimeout(() => setStep(step + 1), step === 0 ? 900 : 2400);
+    return () => clearTimeout(t);
+  }, [playing, step]);
+  const go = (to: number) => { setPlaying(false); setStep(Math.max(0, Math.min(LAST, to))); };
+
+  const L = 52, R = 580, T = 34, B = 206;
+  const X = (i: number) => L + 14 + ((R - L - 14) * i) / LAST, Y = (a: number) => B - ((B - T) * (a - 67)) / 4.5;
+  const lanes = (['text', 'vision'] as const).map((kind) => ({ kind, runs: replay[kind], color: kind === 'text' ? TEXT : VISION }));
+  return (
+    <Figure wide caption="One real pair of searches by Claude Opus 5, tuning ConvNeXt on ImageNet. Dots are experiments and lines are the best accuracy so far. Highlighted settings changed from the experiment before. Quotes are the agent’s own words, shortened.">
+      <div className={s.controls}>
+        <button type="button" className={s.play} onClick={() => { if (step === LAST) setStep(0); setPlaying(!playing); }}>
+          {playing ? '❚❚ Pause' : step === LAST ? '↻ Play again' : '▶ Play'}
+        </button>
+        <button type="button" aria-label="Previous experiment" disabled={step === 0} onClick={() => go(step - 1)}>←</button>
+        <button type="button" aria-label="Next experiment" disabled={step === LAST} onClick={() => go(step + 1)}>→</button>
+        <input type="range" min={0} max={LAST} value={step} aria-label="Experiment" onChange={(e) => go(+e.target.value)} />
+        <span>{step === 0 ? 'Same start' : `Experiment ${step + 1} of ${LAST + 1}`}</span>
+      </div>
+      <svg viewBox="0 0 600 246" className={s.race} role="img" aria-label="Accuracy of each experiment. The Vision agent finds the best configuration, 71.47%, on experiment 4. The Text agent finds the same one on experiment 16.">
+        {[67, 68, 69, 70, 71].map((t) => (
+          <g key={t}><line x1={L} x2={R + 12} y1={Y(t)} y2={Y(t)} stroke="#e1e3e8" /><text x={L - 8} y={Y(t) + 4} textAnchor="end">{t}%</text></g>
+        ))}
+        <line x1={L} x2={R + 12} y1={Y(71.47)} y2={Y(71.47)} stroke="#3f8f3a" strokeDasharray="5 4" />
+        <text x={X(9)} y={Y(71.47) - 9} textAnchor="middle" className={s.target}>★ best of all 504 configurations, 71.47%</text>
+        <path d={`M${L} ${T - 10}V${B}H${R + 12}`} fill="none" stroke="#000" />
+        {[0, 3, 7, 11, 15].map((i) => <text key={i} x={X(i)} y={B + 18} textAnchor="middle">{i + 1}</text>)}
+        <text x={(L + R) / 2} y={B + 37} textAnchor="middle">experiment</text>
+        {lanes.map(({ kind, runs, color }) => {
+          const seen = runs.slice(0, step + 1);
+          const path = seen.map((r, i) => {
+            const best = Y(Math.max(...runs.slice(0, i + 1).map((q) => q.accuracy)));
+            return i ? `H${X(i)}V${best}` : `M${X(0)} ${best}`;
+          }).join('');
+          return (
+            <g key={kind}>
+              <path d={path} fill="none" stroke={color} strokeWidth="2.6" strokeLinejoin="round" />
+              {seen.map((r, i) => <circle key={i} cx={X(i)} cy={Y(r.accuracy)} r="4" fill={color} stroke="#fff" />)}
+            </g>
+          );
+        })}
+        {lanes.map(({ kind, runs, color }) => (
+          <g key={kind} className={s.walker} style={{ transform: `translate(${X(step) - 14 + (step === 0 ? (kind === 'text' ? -9 : 17) : 0)}px, ${Y(runs[step].accuracy) - 14}px)` }}>
+            <circle cx="14" cy="14" r="15.5" fill="#fff" stroke={color} strokeWidth="2.2" /><g transform="translate(2 2)"><Robot size={24} /></g>
+          </g>
+        ))}
+      </svg>
+      <div className={s.lanes}>
+        {lanes.map(({ kind, runs }) => {
+          const run = runs[step], found = run.rank === 1;
+          return (
+            <div key={kind} className={`${s.lane} ${s[kind]}`}>
+              <div className={s.laneHead}><b>{kind === 'text' ? 'Text' : 'Vision'}</b><span className={s.score}>{found && '★ '}{run.accuracy.toFixed(2)}%</span></div>
+              <dl className={s.setup}>
+                {SETTINGS.map((name, i) => (
+                  <div key={name} className={step > 0 && run.setup[i] !== runs[step - 1].setup[i] ? s.changed : ''}><dt>{name}</dt><dd>{run.setup[i]}</dd></div>
+                ))}
+              </dl>
+              <div className={s.thought}>“{run.quote}”</div>
+            </div>
+          );
+        })}
       </div>
     </Figure>
   );

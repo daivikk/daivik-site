@@ -8,7 +8,7 @@ import { Inter } from 'next/font/google';
 import Image from 'next/image';
 import thoughtMASDiagram from '../../../Thought MAS Diagram.png';
 import thoughtMASCover from '../../../Thought MAS Cover.png';
-import VisXPost, { toc as visxToc } from '../../../components/visx/Post';
+import VisXPost, { byline as visxByline, toc as visxToc } from '../../../components/visx/Post';
 
 const oldStyleBT = localFont({
   src: [
@@ -47,7 +47,8 @@ const blogPosts: { [key: string]: any } = {
     title: 'VisX: Do AI Scientists <br /> Need Visualization?',
     author: ['Daivik Patel', 'Taiming Lu', 'Sachin Konan', 'Shrenik Patel', 'Zhuang Liu'],
     date: 'Dec 18, 2026',
-    readingTime: '6 min read',
+    readingTime: '7 min read',
+    byline: visxByline,
     toc: visxToc,
     Body: VisXPost,
     content: '',
@@ -534,7 +535,7 @@ export default function BlogPost({ params }: { params: { slug: string } }) {
                 dangerouslySetInnerHTML={{ __html: post.title }}
               />
               <div className="text-sm text-[#555] text-center font-normal" style={{ fontFamily: 'var(--font-old-style-bt)' }}>
-                <div>{Array.isArray(post.author) ? post.author.join(', ') : post.author}</div>
+                {post.byline || <div>{Array.isArray(post.author) ? post.author.join(', ') : post.author}</div>}
                 <div>{post.date}</div>
               </div>
             </header>
