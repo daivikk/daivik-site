@@ -7,10 +7,15 @@
 .replay { margin-left: 0.6rem; padding: 0; background: none; border: 0; color: #777 !important; white-space: nowrap; }
 .replay:hover { color: #000 !important; }
 .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: -1.75rem 0 2.5rem !important; font-family: var(--font-inter), sans-serif; font-size: 13px; line-height: 1.4; }
-.links a, .links span { padding: 5px 14px; border: 1px solid #000 !important; border-radius: 99px; color: #000 !important; }
-.links a:hover { background: #000; color: #fff !important; }
+.links a, .links span { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border: 1px solid #000 !important; border-radius: 99px; color: #000 !important; }
+.links a:hover { background: #f2f2f2; }
+.links svg, .links img { height: 15px; width: auto; flex: none; }
+.links span svg, .links span img { opacity: 0.45; }
 .links span { border-color: #ccc !important; color: #888 !important; }
-.links small { font-size: 11px; }
+.links small { font-size: 11px; margin-left: -2px; }
+.insts { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin-top: 2px; }
+.insts span { display: inline-flex; align-items: center; }
+.insts img { height: 16px; width: auto; margin-right: 5px; }
 .tldr { margin: 0 0 2rem; padding: 1.1rem 1.35rem; border-radius: 8px; background: #f3f0fd; }
 .tldr b { margin-right: 0.35rem; }
 
